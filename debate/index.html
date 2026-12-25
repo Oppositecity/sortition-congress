@@ -95,7 +95,7 @@ summary{cursor:pointer;font-weight:700;font-size:.95em}
   <div class="need" id="need">&nbsp;</div>
 
   <div class="stage">
-    <canvas id="hall" width="980" height="540" aria-label="Chamber. Each dot is a drawn member. Members sit left to right by where they stand: No on the left, Aye on the right. Tap a member to see who they are."></canvas>
+    <canvas id="hall" width="980" height="540" aria-label="Chamber. Each dot is a drawn member. Members sit in three blocks by where they stand: No on the left, undecided in the middle, Aye on the right. Tap a member to see who they are."></canvas>
     <div class="verdict" id="verdict"></div>
   </div>
   <div class="comp" id="comp">&nbsp;</div>
@@ -259,7 +259,7 @@ var hall=$("hall"), ctx=hall.getContext("2d"), SL=[], DPR=1, W=980, H=540, CX, C
 function slots(){
   var n=S.chamber, rows = n>200?10:5;
   FS=Math.round(13*W/Math.max(300,hall.clientWidth||W)); FS=Math.max(14,Math.min(34,FS));
-  CX=W/2; CY=H-FS*1.6; R1=Math.min(W*0.46, CY-(24+10+FS*2)); R0=R1*0.38;
+  CX=W/2; CY=H-FS*1.5-30; R1=Math.min(W*0.46, CY-(24+10+FS*2)); R0=R1*0.38;
   var radii=[],tot=0; for(var r=0;r<rows;r++){var rr=R0+(R1-R0)*(r/(rows-1));radii.push(rr);tot+=rr;}
   var per=radii.map(function(rr){return Math.round(n*rr/tot);});
   var diff=n-per.reduce(function(x,y){return x+y;},0); per[rows-1]+=diff;
@@ -272,7 +272,7 @@ function slots(){
   var sp=(R1-R0)/(rows-1); S.dot = Math.max(2.2, Math.min(sp*0.42, (Math.PI*R0/ (per[0]-1))*0.42));
 }
 function place(){
-  var order=S.members.slice().sort(function(a,b){return a.s-b.s || a.id-b.id;});
+  var order=S.members.slice().sort(function(a,b){return cat(a)-cat(b) || a.id-b.id;}); // members move only when they change side
   order.forEach(function(p,k){
     var sl=SL[k]; p.tx=CX+sl.r*Math.cos(sl.ang); p.ty=CY-sl.r*Math.sin(sl.ang); p.rank=k;
     if(!p.placed){p.x=p.tx;p.y=p.ty;p.placed=true;}
@@ -329,7 +329,7 @@ function render(){
   });
   if(S.speaker!=null){ var q=S.members[S.speaker]; ctx.strokeStyle="#ffffff"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(q.x,q.y,d+6,0,Math.PI*2); ctx.stroke(); }
   ctx.fillStyle="#ffffff"; ctx.font="700 "+FS+"px "+getComputedStyle(document.body).fontFamily;
-  ctx.textAlign="left"; ctx.fillText("◀ NO",8,CY+FS*1.2); ctx.textAlign="right"; ctx.fillText("AYE ▶",W-8,CY+FS*1.2);
+  ctx.textAlign="left"; ctx.fillText("◀ NO",8,H-FS*0.35); ctx.textAlign="right"; ctx.fillText("AYE ▶",W-8,H-FS*0.35);
 }
 
 function legend(){
@@ -594,7 +594,7 @@ $("how").innerHTML=
  '<p>Pew counts leaners with the parties; Gallup counts them as independents. Applying Pew’s party figures to Gallup’s party groups is an approximation.</p>'+
  '<p><b>How they move.</b> This part is a model, not a forecast. Each speech pushes every listener toward the speaker’s side by an amount that grows with the speaker’s skill and with how many of six traits they share (age, schooling, work, income, party, race), and shrinks with the listener’s firmness. Partisans start firmer than independents. A partisan who strongly disagrees sometimes digs in further. In the caucus, members near the middle drift toward the five members most like them. Two invented lobbies each offer $25,000–$125,000 to the least firm members near the middle; whether a member takes it depends on firmness. The money is play money and the lobby names are generic, not real organisations.</p>'+
  '<p><b>Your money.</b> You start with $1,000,000 of play money. A $50,000 offer is taken with a chance of 75% × (1 − firmness), reported on the floor with a chance of 35% × firmness (members like them then move against you), and refused otherwise.</p>'+
- '<p><b>The vote.</b> At the roll call every member votes the way they lean. A tie goes to the public vote, as in the show pitch; you cast it. The line in the chamber marks the '+'seat where a majority starts, counted from the Aye side, because members sit by where they stand.</p>';
+ '<p><b>The vote.</b> At the roll call every member votes the way they lean. A tie goes to the public vote, as in the show pitch; you cast it. The line in the chamber marks the '+'seat where a majority starts, counted from the Aye side, because members sit by where they stand. A member changes seat only when they change side.</p>';
 
 window.addEventListener("resize",function(){ resize(); });
 resize(); draw(); startMotion(); requestAnimationFrame(frame);
