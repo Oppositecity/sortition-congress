@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:">
 <title>Congress by Sortition · Live floor</title>
+<meta name="claude:search" content="A live floor session of a congress drawn by lot. Randomly drawn members debate a motion, caucus, get lobbied and vote while a semicircle chamber, tallies and an aye trail update. Election-night style dark page with a member card and play-money lobbying.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;700;900&display=swap" rel="stylesheet">
@@ -32,7 +33,7 @@ body{font-family:var(--gov);line-height:1.35;padding:max(10px,env(safe-area-inse
 .need{text-align:center;font-size:.85em;font-weight:700}
 .stage{position:relative;margin-top:4px}
 canvas#hall{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
-.verdict{position:absolute;left:0;right:0;bottom:4%;text-align:center;pointer-events:none}
+.verdict{text-align:center;min-height:3.2em;margin-top:2px}
 .verdict .big{font-weight:900;font-size:clamp(1.6em,7vw,3em);letter-spacing:.04em}
 .verdict .sub{font-weight:700;font-size:.9em;margin-top:2px}
 .comp{text-align:center;font-size:.82em;font-weight:700;margin:2px 0 8px}
@@ -246,10 +247,11 @@ function seed(){
 }
 
 /* ---------- hemicycle geometry ---------- */
-var hall=$("hall"), ctx=hall.getContext("2d"), SL=[], DPR=1, W=980, H=540, CX, CY, R0, R1;
+var hall=$("hall"), ctx=hall.getContext("2d"), SL=[], DPR=1, W=980, H=540, CX, CY, R0, R1, FS=15;
 function slots(){
   var n=S.chamber, rows = n>200?10:5;
-  CX=W/2; CY=H*0.93; R1=Math.min(W*0.48,H*0.9); R0=R1*0.38;
+  FS=Math.round(13*W/Math.max(300,hall.clientWidth||W)); FS=Math.max(14,Math.min(34,FS));
+  CX=W/2; CY=H-FS*1.6; R1=Math.min(W*0.46, CY-(24+10+FS*2)); R0=R1*0.38;
   var radii=[],tot=0; for(var r=0;r<rows;r++){var rr=R0+(R1-R0)*(r/(rows-1));radii.push(rr);tot+=rr;}
   var per=radii.map(function(rr){return Math.round(n*rr/tot);});
   var diff=n-per.reduce(function(x,y){return x+y;},0); per[rows-1]+=diff;
@@ -297,9 +299,9 @@ function render(){
   if(SL[k]&&SL[k-1]){
     var ang=(SL[k].ang+SL[k-1].ang)/2;
     ctx.strokeStyle="#ffffff"; ctx.lineWidth=1.5; ctx.setLineDash([4,4]);
-    ctx.beginPath(); ctx.moveTo(CX+(R0-d*2)*Math.cos(ang),CY-(R0-d*2)*Math.sin(ang)); ctx.lineTo(CX+(R1+d*3)*Math.cos(ang),CY-(R1+d*3)*Math.sin(ang)); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle="#ffffff"; ctx.font="700 15px "+getComputedStyle(document.body).fontFamily; ctx.textAlign="center";
-    ctx.fillText(need+" to pass",CX+(R1+d*3+14)*Math.cos(ang),CY-(R1+d*3+14)*Math.sin(ang));
+    ctx.beginPath(); ctx.moveTo(CX+(R0-d*2)*Math.cos(ang),CY-(R0-d*2)*Math.sin(ang)); ctx.lineTo(CX+(R1+d+6)*Math.cos(ang),CY-(R1+d+6)*Math.sin(ang)); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle="#ffffff"; ctx.font="700 "+FS+"px "+getComputedStyle(document.body).fontFamily; ctx.textAlign="center";
+    ctx.fillText(need+" to pass",CX+(R1+d+8)*Math.cos(ang),CY-(R1+d+8)*Math.sin(ang)-4);
   }
   // influence lines from the current speaker to those it moved
   if(S.links&&S.links.alpha>0){
@@ -318,8 +320,8 @@ function render(){
     if(p.id===S.sel){ ctx.strokeStyle="#ffffff"; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(p.x,p.y,d+4,0,Math.PI*2); ctx.stroke(); }
   });
   if(S.speaker!=null){ var q=S.members[S.speaker]; ctx.strokeStyle="#ffffff"; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(q.x,q.y,d+6,0,Math.PI*2); ctx.stroke(); }
-  ctx.fillStyle="#ffffff"; ctx.font="700 14px "+getComputedStyle(document.body).fontFamily;
-  ctx.textAlign="left"; ctx.fillText("◀ NO",8,CY+4); ctx.textAlign="right"; ctx.fillText("AYE ▶",W-8,CY+4);
+  ctx.fillStyle="#ffffff"; ctx.font="700 "+FS+"px "+getComputedStyle(document.body).fontFamily;
+  ctx.textAlign="left"; ctx.fillText("◀ NO",8,CY+FS*1.2); ctx.textAlign="right"; ctx.fillText("AYE ▶",W-8,CY+FS*1.2);
 }
 
 function legend(){
