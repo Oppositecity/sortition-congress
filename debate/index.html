@@ -8,12 +8,12 @@
 <meta name="claude:search" content="A live floor session of a congress drawn by lot. Randomly drawn members debate a motion, caucus, get lobbied and vote while a semicircle chamber, tallies and an aye trail update. Election-night style dark page with a member card and play-money lobbying.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#05070c; --ink:#ffffff; --soft:#e8ecf4;
   --aye:#5ad1ff; --no:#ff6fae; --und:#ffffff;
-  --gov:'Public Sans','Helvetica Neue',Arial,sans-serif;
+  --gov:'Courier Prime','Courier New',Courier,monospace;
   --type:'Courier Prime','Courier New',Courier,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -22,18 +22,18 @@ body{font-family:var(--gov);line-height:1.35;padding:max(10px,env(safe-area-inse
 .page{max-width:980px;margin:0 auto}
 .mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
 .mast a{color:var(--ink)}
-.motion{font-weight:900;font-size:clamp(1.25em,4.6vw,2.1em);line-height:1.1;margin:8px 0 2px}
+.motion{font-weight:700;font-size:clamp(1.25em,4.6vw,2.1em);line-height:1.1;margin:8px 0 2px}
 .phase{font-weight:700;font-size:.95em;letter-spacing:.06em;text-transform:uppercase;min-height:1.4em}
 .board{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:10px 0 6px;text-align:center}
 .board .k{font-size:.78em;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
-.board .v{font-weight:900;font-size:clamp(2em,9vw,3.4em);line-height:1;font-variant-numeric:tabular-nums}
+.board .v{font-weight:700;font-size:clamp(2em,9vw,3.4em);line-height:1;font-variant-numeric:tabular-nums}
 .board .aye .v,.board .aye .k{color:var(--aye)}
 .board .no .v,.board .no .k{color:var(--no)}
 .need{text-align:center;font-size:.85em;font-weight:700}
 .stage{position:relative;margin-top:4px}
 canvas#hall{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
 .verdict{text-align:center;min-height:3.2em;margin-top:2px}
-.verdict .big{font-weight:900;font-size:clamp(1.6em,7vw,3em);letter-spacing:.04em}
+.verdict .big{font-weight:700;font-size:clamp(1.6em,7vw,3em);letter-spacing:.04em}
 .verdict .sub{font-weight:700;font-size:.9em;margin-top:2px}
 .comp{text-align:center;font-size:.82em;font-weight:700;margin:2px 0 8px}
 canvas#trail{display:block;width:100%;height:56px}
@@ -53,10 +53,10 @@ select{background:#000;max-width:100%}
 button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--aye);outline-offset:2px}
 .val{font-weight:700;font-size:.88em;margin-left:4px}
 .card{font-size:.92em;margin-top:6px;min-height:3em}
-.card .who{font-weight:900;font-size:1.1em}
+.card .who{font-weight:700;font-size:1.1em}
 .card .hist{font-family:var(--type);margin-top:6px}
 .card .hist div{margin-bottom:3px}
-.purse{font-weight:900}
+.purse{font-weight:700}
 .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.82em;font-weight:700;margin-top:6px}
 .legend i{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:5px;vertical-align:-1px}
 details{margin-top:20px}
