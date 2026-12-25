@@ -289,7 +289,7 @@ var LAYERS={
  work:{label:"work", f:function(p){return p.work;}, keys:WORK, col:["#ffffff","#d6ff5a","#ff6fae","#7dff9a","#c79bff","#ff9a5a"]},
  money:{label:"money taken", f:function(p){return p.money>0?1:0;}, keys:["took nothing","took lobby money"], col:["#5b6475","#ffe15a"]}
 };
-function cat(p){ if(p.vote) return p.vote==="aye"?2:0; return p.s>0.12?2:(p.s<-0.12?0:1); }
+function cat(p){ if(p.vote) return p.vote==="aye"?2:0; return p.s>0.2?2:(p.s<-0.2?0:1); }
 
 function render(){
   ctx.clearRect(0,0,W,H);
@@ -330,7 +330,7 @@ function legend(){
   var h=""; L.keys.forEach(function(k,i){
     var sty = (S.layer==="vote"&&i===1)?'border:1.5px solid #fff;background:transparent':'background:'+L.col[i];
     h+='<span><i style="'+sty+'"></i>'+k+' '+cnt[i]+' ('+Math.round(cnt[i]/S.chamber*100)+'%)</span>';});
-  if(S.layer!=="money") h+='<span><i style="background:radial-gradient(circle,#000 0 38%,#fff 40%)"></i>dark centre: took lobby money</span>';
+  if(S.layer!=="money") h+='<span><i style="background:radial-gradient(circle,#000 0 24%,#fff 27%)"></i>dark centre: took lobby money</span>';
   $("legend").innerHTML=h;
 }
 
@@ -374,7 +374,14 @@ function speechEvent(side, closing){
   var r=Math.random()*tot, sp=pool[0]; for(var i=0;i<pool.length;i++){r-=pool[i].w; if(r<=0){sp=pool[i];break;}}
   sp.spoke=true;
   var lines=side>0?m.pro:m.con, line=lines[Math.floor(Math.random()*lines.length)];
-  var lead = (closing && Math.sign(sp.start)!==Math.sign(sp.s)) ? ret[Math.floor(Math.random()*ret.length)] : OPEN[sp.work];
+  var lead, r2=Math.random(), prev=S.lastSpeaker!=null?S.members[S.lastSpeaker]:null;
+  if(closing && Math.sign(sp.start)!==Math.sign(sp.s)) lead=ret[Math.floor(Math.random()*ret.length)];
+  else if(prev && Math.sign(prev.s)!==side && r2<0.4) lead="To "+prev.tag+": with respect, ";
+  else if(r2<0.65) lead=OPEN[sp.work];
+  else if(r2<0.8) lead=(sp.age===0?"I'm the youngest person who's spoken today, and ":(sp.age===4?"I've been voting for fifty years, and ":"Look, "));
+  else lead="";
+  if(!lead){ line=line.charAt(0).toUpperCase()+line.slice(1); }
+  S.lastSpeaker=sp.id;
   var text=lead+line;
   return {kind:"speech", sp:sp.id, side:side, text:text};
 }
@@ -383,7 +390,7 @@ function applySpeech(ev){
   var sp=S.members[ev.sp], moved=[], dug=0, to=[];
   S.members.forEach(function(q){
     if(q===sp) return;
-    var s0=q.s, sm=sim(sp,q), push=0.16*(0.35+sp.oratory)*(0.25+sm)*(1-q.conv);
+    var s0=q.s, sm=sim(sp,q), push=0.24*(0.35+sp.oratory)*(0.25+sm)*(1-q.conv);
     if(q.s*ev.side < -0.55 && q.party!==sp.party && q.party!==0 && Math.random()<0.25){ q.s=clamp(q.s-ev.side*0.04); dug++; }
     else { q.s=clamp(q.s+ev.side*push*(0.6+0.4*Math.random())); }
     var crossed = cat({s:s0})!==cat(q);
@@ -442,7 +449,7 @@ function buildScript(){
 function startMotion(){
   seed(); S.members.forEach(function(p){p.spoke=false;});
   S.script=buildScript(); S.si=-1; S.t=0; S.trail=[]; S.trailNo=[]; S.scriptLen=S.script.length+1;
-  S.verdict=null; S.rollIdx=-1; S.speaker=null; S.links=null; S.tie=false;
+  S.verdict=null; S.rollIdx=-1; S.speaker=null; S.lastSpeaker=null; S.links=null; S.tie=false;
   $("verdict").innerHTML=""; $("floor").innerHTML=""; S.log=[];
   $("motion").textContent=MOTIONS[S.mi].t; $("sel").value=S.mi; $("mv").textContent=(S.mi+1)+" of "+MOTIONS.length;
   comp(); place(); stepTrail(); advance();
@@ -470,6 +477,8 @@ function rollTick(frac){
 }
 
 function finish(){
+  S.members.forEach(function(p){ if(!p.vote) p.vote = p.s>0 ? "aye" : (p.s<0 ? "no" : (Math.random()<.5?"aye":"no")); });
+  board(); legend();
   var t=tally(), m=MOTIONS[S.mi];
   if(t.a===t.n){ S.tie=true; askTie(); return; }
   verdict(t.a>t.n);
@@ -504,7 +513,7 @@ function card(i){
   $("seatv").textContent=p.tag;
   var h='<div class="who">'+p.tag+'</div>'+
     '<div>'+AGE[p.age]+' · '+SEX[p.sex]+' · '+RACE[p.race]+' · '+EDU[p.edu]+' · '+WORK[p.work]+' · '+INC[p.income]+' · '+PARTY[p.party]+'</div>'+
-    '<div style="margin-top:4px">Now: <b>'+st+'</b> (lean '+(p.s>=0?'+':'')+p.s.toFixed(2)+') · started '+(p.start>0.12?'Aye':(p.start<-0.12?'No':'undecided'))+' · firmness '+Math.round(p.conv*100)+'%'+(p.money?' · took '+money(p.money):'')+'</div>'+
+    '<div style="margin-top:4px">Now: <b>'+st+'</b> (lean '+(p.s>=0?'+':'')+p.s.toFixed(2)+') · started '+(p.start>0.2?'Aye':(p.start<-0.2?'No':'undecided'))+' · firmness '+Math.round(p.conv*100)+'%'+(p.money?' · took '+money(p.money):'')+'</div>'+
     '<div class="row" style="margin-top:8px"><button id="oA"'+(S.purse<50000||S.rollIdx>=0?' disabled':'')+'>Offer $50,000 for Aye</button><button id="oN"'+(S.purse<50000||S.rollIdx>=0?' disabled':'')+'>Offer $50,000 for No</button></div>'+
     '<div class="hist">'+(p.hist.length?p.hist.slice(-4).map(function(x){return '<div>· '+x+'</div>';}).join(''):'<div>· no change yet</div>')+'</div>';
   $("card").innerHTML=h;
@@ -570,7 +579,7 @@ Object.keys(LAYERS).forEach(function(k){ var b=document.createElement("button");
 
 $("how").innerHTML=
  '<p><b>Who sits here.</b> Each member is drawn as a whole person: age first, then schooling given age, work given age and schooling, income given schooling and work, and race, sex and party ID given age. These are the same tables as the drawn-vs-elected page. The Senate has 2 seats per state, as in the show pitch, but everyone is drawn from national figures, so state differences are not modelled. Party ID uses Gallup’s split, where about 45% of adults call themselves independent.</p>'+
- '<p><b>Where they start.</b> Each member starts Aye with the chance that people of their party ID favour the motion in the poll below, and No otherwise. How strongly they lean is random. Members within 0.12 of the middle count as undecided.</p>'+
+ '<p><b>Where they start.</b> Each member starts Aye with the chance that people of their party ID favour the motion in the poll below, and No otherwise. How strongly they lean is random. Members within 0.2 of the middle count as undecided.</p>'+
  '<div style="overflow-x:auto"><table><tr><th>Motion</th><th class="n">Ind.</th><th class="n">Dem.</th><th class="n">Rep.</th></tr>'+
  MOTIONS.map(function(m){return '<tr><td>'+m.t+'</td><td class="n">'+Math.round(m.sup[0]*1000)/10+'%</td><td class="n">'+Math.round(m.sup[1]*100)+'%</td><td class="n">'+Math.round(m.sup[2]*100)+'%</td></tr><tr><td colspan="4">'+m.src+' In the elected Congress: '+m.real+(m.realSrc?' '+m.realSrc:'')+'</td></tr>';}).join('')+
  '</table></div>'+
