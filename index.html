@@ -19,9 +19,23 @@ html,body{background:var(--bg);color:var(--ink)}
 body{font-family:var(--gov);line-height:1.35;padding:max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))}
 .sheet{max-width:680px;margin:0 auto}
 h1{font-weight:700;font-size:clamp(1.6em,6vw,2.4em);line-height:1.05;margin:6px 0 8px}
-.live{font-weight:700;margin:0 0 18px}
+.live{font-weight:700;margin:0 0 8px}
 .live a{color:var(--lot)}
-.controls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.mast a{color:var(--ink)}
+.halls{display:grid;grid-template-columns:1fr;gap:6px 18px;margin:6px 0 4px}
+@media (min-width:700px){.halls{grid-template-columns:1fr 1fr}}
+.hallk{font-size:.78em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;text-align:center}
+.hallk.lot{color:var(--lot)}
+.halls canvas{display:block;width:100%;height:auto;aspect-ratio:600/320}
+.legend{display:flex;flex-direction:column;gap:3px;font-size:.9em;font-weight:700;margin:8px 0 4px}
+.legend .sw{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.legend .d{color:var(--lot)}
+.legend .z{color:var(--gap)}
+h2{font-size:.82em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;margin:18px 0 6px}
+h2 .val{text-transform:none;letter-spacing:0;font-weight:400}
+.row{display:flex;flex-wrap:wrap;gap:6px}
+.controls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 button{font-family:var(--gov);font-weight:700;font-size:.95em;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:2px;padding:9px 12px;cursor:pointer}
 button[aria-pressed="true"]{background:var(--ink);color:#000}
 button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--lot);outline-offset:2px}
@@ -55,14 +69,27 @@ summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:.95em}
 </head>
 <body>
 <div class="sheet">
-  <h1>Congress by Sortition</h1>
+  <div class="mast"><span>Congress by Sortition &middot; drawn vs elected</span><a href="debate/">Live floor &rarr;</a></div>
+  <h1>Who sits in a Congress drawn by lot</h1>
   <p class="live"><a href="debate/">Watch a drawn chamber debate, get lobbied and vote: live floor &rarr;</a></p>
 
+  <div class="halls">
+    <div><div class="hallk lot">Drawn by lot</div><canvas id="cLot" width="600" height="320" role="img" aria-label="Chamber drawn by lot, each dot a seat coloured by group"></canvas></div>
+    <div><div class="hallk">Elected now</div><canvas id="cEl" width="600" height="320" role="img" aria-label="Elected chamber, each dot a seat coloured by group"></canvas></div>
+  </div>
+  <div class="legend" id="legend"></div>
+
+  <h2>Colour seats by <span class="val" id="vColour">party</span></h2>
+  <div class="row" id="colourBtns"></div>
+
+  <h2>Chamber <span class="val" id="vChamber">House &middot; 435 seats</span></h2>
   <div class="controls">
     <button id="bHouse" aria-pressed="true">House (435)</button>
     <button id="bSenate" aria-pressed="false">Senate (100)</button>
     <button class="draw" id="bDraw">New sortition selection sample</button>
   </div>
+
+  <h2>Every group</h2>
 
   <div class="wrap">
     <table>
@@ -114,7 +141,39 @@ summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:.95em}
       rows:[["Full-time job",49,435,100],["Part-time job",10,0,0],["Unemployed",3,0,0],["Retired",18,0,0],["Students",5,0,0],["Ill or disabled",5,0,0],["Caregiving or other",10,0,0]] }
   ];
 
-  var house = true;
+  var house = true, colourBy = 0, LAST = [];
+  var PAL = ["#5ad1ff","#ffffff","#9dff6a","#b69cff","#ff9d5c","#ffe45c","#4ff0c8"];
+  var PARTY = ["#ffffff","#6ea8ff","#ff6b6b"];
+  function colours(si){ return si===0 ? PARTY : PAL; }
+  function slots(n){
+    var W=600, H=320, rows = n>200?9:5, CX=W/2, CY=H-14, R1=Math.min(W*0.47,CY-10), R0=R1*0.36;
+    var radii=[],tot=0; for(var r=0;r<rows;r++){var rr=R0+(R1-R0)*(r/(rows-1));radii.push(rr);tot+=rr;}
+    var per=radii.map(function(rr){return Math.round(n*rr/tot);});
+    per[rows-1]+=n-per.reduce(function(x,y){return x+y;},0);
+    var SL=[];
+    radii.forEach(function(rr,ri){ var k=per[ri];
+      for(var j=0;j<k;j++){ var ang=Math.PI-(k===1?Math.PI/2:j*Math.PI/(k-1)); SL.push({x:CX+rr*Math.cos(ang),y:CY-rr*Math.sin(ang),ang:ang}); } });
+    SL.sort(function(u,v){return v.ang-u.ang;});
+    var sp=(R1-R0)/(rows-1), dot=Math.max(2,Math.min(sp*0.42,(Math.PI*R0/(per[0]-1))*0.42));
+    return {SL:SL, dot:dot};
+  }
+  function hall(id, counts, cols){
+    var c=$(id), dpr=Math.min(2,window.devicePixelRatio||1); c.width=600*dpr; c.height=320*dpr;
+    var g=c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,600,320);
+    var n=counts.reduce(function(a,b){return a+b;},0), L=slots(n), k=0;
+    counts.forEach(function(cnt,gi){ g.fillStyle=cols[gi%cols.length];
+      for(var j=0;j<cnt;j++,k++){ var p=L.SL[k]; g.beginPath(); g.arc(p.x,p.y,L.dot,0,Math.PI*2); g.fill(); } });
+  }
+  function chambers(){
+    var s=SECTIONS[colourBy], cols=colours(colourBy), drawn=LAST[colourBy];
+    var el=s.rows.map(function(r){return house?r[2]:r[3];});
+    hall("cLot", drawn, cols); hall("cEl", el, cols);
+    $("legend").innerHTML = s.rows.map(function(r,i){
+      return '<div><span class="sw" style="background:'+cols[i%cols.length]+'"></span>'+r[0]+': <span class="d">'+drawn[i]+' drawn</span> &middot; <span'+(el[i]===0?' class="z"':'')+'>'+el[i]+' elected</span></div>';
+    }).join("");
+    $("vColour").textContent = s.name.toLowerCase();
+    $("vChamber").innerHTML = house ? "House &middot; 435 seats" : "Senate &middot; 100 seats";
+  }
   var $ = function(id){ return document.getElementById(id); };
 
   function drawSection(rows, n){
@@ -129,8 +188,8 @@ summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:.95em}
   function cell(c,n){ return c+' <span class="pct">('+Math.round(c/n*100)+'%)</span>'; }
   function render(){
     var n = house ? 435 : 100, h = "";
-    SECTIONS.forEach(function(s){
-      var drawn = drawSection(s.rows, n);
+    SECTIONS.forEach(function(s,si){
+      var drawn = drawSection(s.rows, n); LAST[si] = drawn;
       h += '<tr class="sect"><td colspan="3">'+s.name+'</td></tr>';
       s.rows.forEach(function(r,i){
         var el = house ? r[2] : r[3];
@@ -139,6 +198,7 @@ summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:.95em}
     });
     $("rows").innerHTML = h;
     $("nSeats").textContent = n;
+    chambers();
   }
 
   function sources(){
@@ -162,6 +222,11 @@ summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:.95em}
   $("bHouse").addEventListener("click", function(){ setChamber(true); });
   $("bSenate").addEventListener("click", function(){ setChamber(false); });
   $("bDraw").addEventListener("click", render);
+  SECTIONS.forEach(function(s,si){
+    var b=document.createElement("button"); b.textContent=s.name.toLowerCase(); b.setAttribute("aria-pressed", si===0?"true":"false");
+    b.addEventListener("click", function(){ colourBy=si; [].forEach.call($("colourBtns").children,function(x,i){x.setAttribute("aria-pressed",i===si?"true":"false");}); chambers(); });
+    $("colourBtns").appendChild(b);
+  });
   sources();
   render();
 })();
