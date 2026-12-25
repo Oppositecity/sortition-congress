@@ -272,9 +272,25 @@ function slots(){
   var sp=(R1-R0)/(rows-1); S.dot = Math.max(2.2, Math.min(sp*0.42, (Math.PI*R0/ (per[0]-1))*0.42));
 }
 function place(){
-  var order=S.members.slice().sort(function(a,b){return cat(a)-cat(b) || a.id-b.id;}); // members move only when they change side
-  order.forEach(function(p,k){
-    var sl=SL[k]; p.tx=CX+sl.r*Math.cos(sl.ang); p.ty=CY-sl.r*Math.sin(sl.ang); p.rank=k;
+  // Members keep their seat unless they change side or their block's range moves past it.
+  var n=S.members.length, cats=S.members.map(cat), cnt=[0,0,0];
+  cats.forEach(function(c){cnt[c]++;});
+  var lo=[0,cnt[0],cnt[0]+cnt[1]], hi=[cnt[0],cnt[0]+cnt[1],n];
+  var taken=new Array(n).fill(false), fresh=S.members.every(function(p){return p.slot==null;});
+  if(fresh){
+    S.members.slice().sort(function(a,b){return a.s-b.s || a.id-b.id;}).forEach(function(p,k){p.slot=k;});
+  } else {
+    var need=[];
+    S.members.forEach(function(p,i){ var c=cats[i];
+      if(p.slot!=null && p.slot>=lo[c] && p.slot<hi[c] && !taken[p.slot]){ taken[p.slot]=true; } else need.push(p); });
+    need.sort(function(a,b){return a.s-b.s;});
+    need.forEach(function(p){ var c=cat(p), best=-1, bd=1e9, cur=p.slot==null?(lo[c]+hi[c])/2:p.slot;
+      for(var k=lo[c];k<hi[c];k++){ if(!taken[k]){ var d=Math.abs(SL[k].ang-(SL[Math.round(cur)]||SL[k]).ang); if(d<bd){bd=d;best=k;} } }
+      if(best<0){ for(k=0;k<n;k++) if(!taken[k]){best=k;break;} }
+      p.slot=best; taken[best]=true; });
+  }
+  S.members.forEach(function(p){
+    var sl=SL[p.slot]; p.tx=CX+sl.r*Math.cos(sl.ang); p.ty=CY-sl.r*Math.sin(sl.ang); p.rank=p.slot;
     if(!p.placed){p.x=p.tx;p.y=p.ty;p.placed=true;}
   });
 }
@@ -285,7 +301,7 @@ function resize(){
   hall.width=W*DPR; hall.height=H*DPR; hall.style.aspectRatio=W+"/"+H;
   ctx.setTransform(DPR,0,0,DPR,0,0);
   var tr=$("trail"); tr.width=W*DPR; tr.height=56*DPR; tr.getContext("2d").setTransform(DPR,0,0,DPR,0,0);
-  slots(); S.members.forEach(function(p){p.placed=false;}); if(S.members.length&&S.members[0].s!==undefined) place();
+  slots(); S.members.forEach(function(p){p.placed=false;p.slot=null;}); if(S.members.length&&S.members[0].s!==undefined) place();
 }
 
 /* ---------- colour layers ---------- */
@@ -455,7 +471,7 @@ function buildScript(){
 }
 
 function startMotion(){
-  seed(); S.members.forEach(function(p){p.spoke=false;});
+  seed(); S.members.forEach(function(p){p.slot=null;}); S.members.forEach(function(p){p.spoke=false;});
   S.script=buildScript(); S.si=-1; S.t=0; S.trail=[]; S.trailNo=[]; S.scriptLen=S.script.length+1;
   S.verdict=null; S.rollIdx=-1; S.speaker=null; S.lastSpeaker=null; S.links=null; S.tie=false;
   $("verdict").innerHTML=""; $("floor").innerHTML=""; S.log=[];
@@ -594,7 +610,7 @@ $("how").innerHTML=
  '<p>Pew counts leaners with the parties; Gallup counts them as independents. Applying Pew’s party figures to Gallup’s party groups is an approximation.</p>'+
  '<p><b>How they move.</b> This part is a model, not a forecast. Each speech pushes every listener toward the speaker’s side by an amount that grows with the speaker’s skill and with how many of six traits they share (age, schooling, work, income, party, race), and shrinks with the listener’s firmness. Partisans start firmer than independents. A partisan who strongly disagrees sometimes digs in further. In the caucus, members near the middle drift toward the five members most like them. Two invented lobbies each offer $25,000–$125,000 to the least firm members near the middle; whether a member takes it depends on firmness. The money is play money and the lobby names are generic, not real organisations.</p>'+
  '<p><b>Your money.</b> You start with $1,000,000 of play money. A $50,000 offer is taken with a chance of 75% × (1 − firmness), reported on the floor with a chance of 35% × firmness (members like them then move against you), and refused otherwise.</p>'+
- '<p><b>The vote.</b> At the roll call every member votes the way they lean. A tie goes to the public vote, as in the show pitch; you cast it. The line in the chamber marks the '+'seat where a majority starts, counted from the Aye side, because members sit by where they stand. A member changes seat only when they change side.</p>';
+ '<p><b>The vote.</b> At the roll call every member votes the way they lean. A tie goes to the public vote, as in the show pitch; you cast it. The line in the chamber marks the '+'seat where a majority starts, counted from the Aye side, because members sit by where they stand. A member keeps their seat unless they change side or their block grows past them.</p>';
 
 window.addEventListener("resize",function(){ resize(); });
 resize(); draw(); startMotion(); requestAnimationFrame(frame);
