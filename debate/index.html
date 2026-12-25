@@ -70,8 +70,13 @@ summary{cursor:pointer;font-weight:700;font-size:.95em}
 .how td.n,.how th.n{text-align:right;white-space:nowrap}
 .tie{margin-top:8px;font-weight:700}
 .tie .row{margin-top:6px}
-@media (min-width:860px){
+@media (min-width:860px) and (max-width:1099px){
   .split{display:grid;grid-template-columns:1.15fr 1fr;gap:28px}
+}
+@media (min-width:1100px){
+  .page{max-width:1320px}
+  .wide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:36px;align-items:start}
+  .split h2:first-child{margin-top:4px}
 }
 </style>
 </head>
@@ -81,6 +86,7 @@ summary{cursor:pointer;font-weight:700;font-size:.95em}
   <div class="motion" id="motion">&nbsp;</div>
   <div class="phase" id="phase">&nbsp;</div>
 
+  <div class="wide"><div class="mainc">
   <div class="board" aria-live="polite">
     <div class="aye"><div class="k">Aye</div><div class="v" id="nAye">0</div></div>
     <div class="und"><div class="k">Undecided</div><div class="v" id="nUnd">0</div></div>
@@ -97,6 +103,7 @@ summary{cursor:pointer;font-weight:700;font-size:.95em}
 
   <div class="trailk" style="margin-top:10px"><span>Aye count through the session</span><span id="trailv"></span></div>
   <canvas id="trail" width="980" height="56" aria-hidden="true"></canvas>
+  </div>
 
   <div class="split">
     <div>
@@ -109,6 +116,7 @@ summary{cursor:pointer;font-weight:700;font-size:.95em}
       <h2>Your lobbying money <span class="val purse" id="purse">$1,000,000</span></h2>
       <div style="font-size:.85em" id="lobbyNote">Pick a member, then offer $50,000 for Aye or No. Some take it, some refuse, and some report you on the floor.</div>
     </div>
+  </div>
   </div>
 
   <h2>Chamber <span class="val" id="chv">Senate · 100 seats</span></h2>
