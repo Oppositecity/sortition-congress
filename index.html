@@ -6,62 +6,51 @@
 <title>Congress by Sortition</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Public+Sans:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --page:#d4d4d8; --panel:#e4e4e7; --row:#f4f4f5; --row2:#e9e9ec;
-  --ink:#18181b; --edge:#71717a; --head:#27272a; --light:#fafafa;
-  --lot:#1e40af; --lotbg:#dbeafe; --el:#991b1b;
-  --gap:#fde2ea; --gapink:#9f1239;
-  box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
+  --bg:#05070c; --ink:#ffffff;
+  --lot:#5ad1ff; --gap:#ff6fae;
+  --gov:'Public Sans','Helvetica Neue',Arial,sans-serif;
+  --type:'Courier Prime','Courier New',Courier,monospace;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Courier Prime','Courier New',Courier,monospace;background:var(--page);color:var(--ink);padding:16px;line-height:1.4}
-.sheet{max-width:640px;margin:0 auto;border:2px solid var(--edge);border-radius:4px;padding:20px}
-h1{text-align:center;font-size:1.8em;letter-spacing:1px;margin-bottom:16px}
-.live{text-align:center;margin:-6px 0 16px;font-weight:700}
+html,body{background:var(--bg);color:var(--ink)}
+body{font-family:var(--gov);line-height:1.35;padding:max(12px,env(safe-area-inset-top)) 12px max(28px,env(safe-area-inset-bottom))}
+.sheet{max-width:680px;margin:0 auto}
+h1{font-weight:900;font-size:clamp(1.6em,6vw,2.4em);line-height:1.05;margin:6px 0 8px}
+.live{font-weight:700;margin:0 0 18px}
 .live a{color:var(--lot)}
-.controls{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
-button{font-family:inherit;font-weight:700;font-size:1em;color:var(--ink);background:var(--panel);border:2px solid var(--edge);border-radius:3px;padding:10px 16px;cursor:pointer}
-button[aria-pressed="true"]{background:var(--ink);color:var(--light);border-color:var(--ink)}
-button:focus-visible,summary:focus-visible{outline:3px solid var(--lot);outline-offset:2px}
-.draw{background:var(--ink);color:var(--light);border-color:var(--ink);flex-basis:100%}
-.wrap{border:2px solid var(--edge);border-radius:4px;overflow:hidden;background:var(--row)}
-table{width:100%;border-collapse:collapse}
-th{background:var(--head);color:var(--light);text-align:left;padding:10px 12px}
-th.lot{background:var(--lot)} th.el{background:var(--el)}
-th.n,td.n{text-align:right;width:27%}
-td{padding:11px 12px;border-bottom:1px solid #d4d4d8;font-weight:700;font-size:1.05em}
-tr:last-child td{border-bottom:none}
-tbody tr:nth-child(even) td{background:var(--row2)}
-td.lot{color:var(--lot);background:var(--lotbg)!important}
-td.el{color:var(--el);background:var(--row)!important}
-tr.zero td:first-child{background:var(--gap)!important;color:var(--gapink)}
-.key{margin-top:10px;font-size:.88em;text-align:center}
-.key span{background:var(--gap);color:var(--gapink);padding:1px 6px;font-weight:700}
-details{margin-top:14px;background:var(--panel);border:2px solid var(--edge);border-radius:4px}
-summary{cursor:pointer;font-weight:700;padding:12px 14px;list-style-position:inside}
-.how{padding:0 14px 14px;font-size:.9em}
+.controls{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+button{font-family:var(--gov);font-weight:700;font-size:.95em;color:var(--ink);background:transparent;border:1.5px solid var(--ink);border-radius:2px;padding:9px 12px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--ink);color:#000}
+button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--lot);outline-offset:2px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:.78em;letter-spacing:.1em;text-transform:uppercase;font-weight:700;padding:0 8px 4px 0;vertical-align:bottom}
+th.lot{color:var(--lot)}
+th.n,td.n{text-align:right;width:27%;white-space:nowrap}
+td{padding:5px 8px 5px 0;font-weight:700;font-size:1.05em;vertical-align:top}
+td.lot{color:var(--lot)}
+tr.zero td:first-child{color:var(--gap)}
+tr.zero td.el{color:var(--gap)}
+.pct{font-weight:400}
+tr.unit td{font-size:.75em;font-weight:400;padding:0 8px 6px 0}
+tr.sect td{font-size:.78em;letter-spacing:.1em;text-transform:uppercase;padding:18px 8px 4px 0}
+.basis{font-weight:400;text-transform:none;letter-spacing:0}
+.key{margin-top:14px;font-size:.88em;font-weight:700}
+.key span{color:var(--gap)}
+details{margin-top:22px}
+summary{cursor:pointer;font-weight:700;padding:8px 0;font-size:.95em}
+.how{font-family:var(--type);font-size:.95em;padding-bottom:10px}
 .how p{margin-top:10px}
-.how table{margin-top:10px;background:var(--row);font-size:.95em}
-.how th{background:var(--head);padding:7px 8px;font-size:.9em}
-.how td{padding:7px 8px;font-size:.95em;font-weight:400;vertical-align:top}
+.how strong{font-family:var(--gov)}
+.how table{margin-top:12px;font-family:var(--gov);font-size:.9em}
+.how td{font-weight:400}
 .how td.n{font-weight:700}
+.how tr.src td{font-family:var(--type);font-size:.95em;padding-top:6px}
 .how a{color:var(--lot);font-weight:700}
 .scroll{overflow-x:auto}
-.pct{font-weight:400}
-tr.unit td{background:var(--panel)!important;font-size:.78em;font-weight:400;padding:4px 12px}
-th.n,td.n{white-space:nowrap}
-tr.sect td{background:#52525b!important;color:var(--light);font-size:.85em;letter-spacing:.5px;padding:7px 12px}
-.how tr.sect td{padding:6px 8px;font-weight:700}
-.basis{font-weight:400}
-.how tr.src td{font-size:.88em;background:var(--panel)!important;border-bottom:2px solid #a1a1aa}
-@media (max-width:520px){
-  body{padding:8px} .sheet{padding:12px} h1{font-size:1.4em}
-  th,td{padding:9px 8px;font-size:.95em}
-}
+@media (max-width:520px){ td{font-size:.97em} th.n,td.n{width:30%} }
 </style>
 </head>
 <body>
@@ -81,7 +70,7 @@ tr.sect td{background:#52525b!important;color:var(--light);font-size:.85em;lette
       <tbody id="rows"></tbody>
     </table>
   </div>
-  <p class="key"><span>Pink</span> = no one from this group in the elected chamber</p>
+  <p class="key"><span>Pink</span> means no one from this group sits in the elected chamber.</p>
 
   <details>
     <summary>How this is calculated</summary>
